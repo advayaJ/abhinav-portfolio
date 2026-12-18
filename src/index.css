@@ -1,0 +1,371 @@
+@import 'tailwindcss';
+
+/* Dark mode driven by a `.dark` class on <html> (light is the default). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* ---- Typography ---- */
+  --font-display: 'Anton', 'Arial Narrow', 'Helvetica Neue Condensed', sans-serif;
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', 'Menlo', monospace;
+  --font-dev: 'Noto Sans Devanagari', 'Noto Sans', sans-serif;
+
+  /* ---- Light mode palette: warm editorial paper + terracotta ---- */
+  --color-paper: #f7f5f0;
+  --color-card: #ffffff;
+  --color-surface: #efece6;
+  --color-ink: #141413;
+  --color-ink2: #575550;
+  --color-line: rgba(20, 20, 19, 0.1);
+  --color-brand: #e85d2a;
+  --color-onaccent: #faf9f6;
+
+  /* ---- Dark mode palette: layered architectural monochrome ---- */
+  --color-void: #080809;
+  --color-inkblack: #101012;
+  --color-charcoal: #17171a;
+  --color-graphite: #222226;
+  --color-graphite2: #1c1c20;
+  --color-silver: #e7e7eb;
+  --color-alabaster: #f4f4f6;
+  --color-dim: #a8a8b2;
+  --color-coal: #0e0e10;
+  --color-coal2: #4a4a52;
+  --color-linedark: rgba(231, 231, 235, 0.12);
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                                */
+/* ------------------------------------------------------------------ */
+
+html {
+  scroll-behavior: smooth;
+  /* Keeps framer-motion's target-based useScroll offset measurement happy. */
+  position: relative;
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+html.dark body {
+  background-color: var(--color-inkblack);
+  color: #ffffff;
+}
+
+/* Smooth 350ms theme transition, applied briefly by the toggle. */
+html.theme-anim,
+html.theme-anim *,
+html.theme-anim *::before,
+html.theme-anim *::after {
+  transition:
+    background-color 350ms ease,
+    color 350ms ease,
+    border-color 350ms ease,
+    fill 350ms ease,
+    stroke 350ms ease,
+    box-shadow 350ms ease !important;
+}
+
+::selection {
+  background-color: var(--color-brand);
+  color: var(--color-onaccent);
+}
+html.dark ::selection {
+  background-color: #ffffff;
+  color: var(--color-void);
+}
+
+/* Refined scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(20, 20, 19, 0.25) transparent;
+}
+html.dark * {
+  scrollbar-color: rgba(231, 231, 235, 0.22) transparent;
+}
+
+/* Focus visibility for keyboard users */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+html.dark :focus-visible {
+  outline-color: #ffffff;
+}
+
+/* ------------------------------------------------------------------ */
+/* Editorial utilities                                                 */
+/* ------------------------------------------------------------------ */
+
+@layer utilities {
+  /* Devanagari numerals render in their own script font */
+  .dev {
+    font-family: var(--font-dev);
+  }
+
+  /* Film-grain texture overlay for the hero stage */
+  .grain {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+    opacity: 0.16;
+    mix-blend-mode: overlay;
+  }
+
+  /* Giant monumental wordmark sits crisp and flat */
+  .wordmark {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    line-height: 0.9;
+    letter-spacing: 0.01em;
+  }
+}
+
+@layer components {
+  .mono-label {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 9999px;
+    border: 1px solid var(--color-line);
+    background-color: var(--color-card);
+    padding: 6px 14px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    color: var(--color-ink2);
+    white-space: nowrap;
+    transition:
+      transform 250ms ease,
+      background-color 250ms ease,
+      color 250ms ease,
+      border-color 250ms ease,
+      box-shadow 250ms ease;
+  }
+  .chip:hover {
+    transform: translateY(-2px);
+    background-color: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-paper);
+    box-shadow: 0 10px 24px -10px rgba(20, 20, 19, 0.35);
+  }
+  .dark .chip {
+    border-color: var(--color-linedark);
+    background-color: var(--color-graphite);
+    color: var(--color-silver);
+  }
+  .dark .chip:hover {
+    background-color: #ffffff;
+    border-color: #ffffff;
+    color: var(--color-coal);
+    box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.7);
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 9999px;
+    background-color: var(--color-brand);
+    color: var(--color-onaccent);
+    padding: 12px 24px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+    transition:
+      transform 250ms ease,
+      filter 250ms ease,
+      box-shadow 250ms ease,
+      background-color 250ms ease,
+      color 250ms ease;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    filter: brightness(0.94);
+    box-shadow: 0 14px 30px -12px rgba(232, 93, 42, 0.55);
+  }
+  .dark .btn-primary {
+    background-color: #ffffff;
+    color: var(--color-coal);
+  }
+  .dark .btn-primary:hover {
+    background-color: var(--color-silver);
+    filter: none;
+    box-shadow: 0 14px 30px -12px rgba(255, 255, 255, 0.3);
+  }
+
+  .btn-outline {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 9999px;
+    border: 1px solid rgba(20, 20, 19, 0.22);
+    color: var(--color-ink);
+    padding: 12px 24px;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+    transition:
+      background-color 250ms ease,
+      color 250ms ease,
+      transform 250ms ease,
+      box-shadow 250ms ease;
+  }
+  .btn-outline:hover {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px -12px rgba(20, 20, 19, 0.4);
+  }
+  .dark .btn-outline {
+    border-color: var(--color-linedark);
+    color: #ffffff;
+  }
+  .dark .btn-outline:hover {
+    background-color: #ffffff;
+    color: var(--color-coal);
+  }
+
+  .btn-quiet {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 9999px;
+    padding: 9px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-ink);
+    transition:
+      background-color 250ms ease,
+      color 250ms ease,
+      transform 250ms ease;
+  }
+  .btn-quiet:hover {
+    transform: translateY(-1px);
+  }
+  .btn-quiet:hover {
+    background-color: rgba(20, 20, 19, 0.06);
+  }
+  .dark .btn-quiet {
+    color: #ffffff;
+  }
+  .dark .btn-quiet:hover {
+    background-color: rgba(231, 231, 235, 0.1);
+  }
+
+  /* Anton display headings — bold names, section titles, project titles */
+  .display {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    line-height: 0.96;
+    letter-spacing: 0.008em;
+    font-weight: 400;
+  }
+
+  /* Handwritten signature — intro preloader */
+  .font-signature {
+    font-family: 'Caveat', 'Segoe Script', cursive;
+  }
+
+  /* Hover pop-out: cards and columns lift with a deep soft shadow */
+  .pop-card {
+    transition:
+      transform 350ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 350ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 350ms ease,
+      background-color 350ms ease;
+    will-change: transform;
+  }
+  .pop-card:hover {
+    transform: translateY(-7px);
+    border-color: rgba(232, 93, 42, 0.5);
+    box-shadow:
+      0 1px 0 rgba(20, 20, 19, 0.04),
+      0 30px 60px -22px rgba(20, 20, 19, 0.32);
+  }
+  .dark .pop-card:hover {
+    border-color: rgba(231, 231, 235, 0.3);
+    box-shadow: 0 30px 60px -22px rgba(0, 0, 0, 0.85);
+  }
+
+  /* Hover pop-out: full-width rows highlight and slide slightly */
+  .pop-row {
+    transition:
+      background-color 300ms ease,
+      box-shadow 300ms ease;
+    border-radius: 18px;
+  }
+  .pop-row:hover {
+    background-color: rgba(20, 20, 19, 0.05);
+    box-shadow: 0 18px 40px -26px rgba(20, 20, 19, 0.4);
+  }
+  .dark .pop-row:hover {
+    background-color: rgba(231, 231, 235, 0.08);
+    box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.9);
+  }
+}
+
+/* Respect reduced motion for pop-out effects */
+@media (prefers-reduced-motion: reduce) {
+  .pop-card,
+  .pop-row,
+  .chip {
+    transition: none;
+  }
+  .pop-card:hover {
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Résumé sheet printing (Print / Save as PDF from the preview modal)  */
+/* ------------------------------------------------------------------ */
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  body * {
+    visibility: hidden !important;
+  }
+  .resume-sheet,
+  .resume-sheet * {
+    visibility: visible !important;
+  }
+  .resume-sheet {
+    position: fixed !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    max-height: none !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    transform: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .resume-no-print {
+    display: none !important;
+  }
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
+}
